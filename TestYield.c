@@ -41,5 +41,25 @@ int main(void)
     printf("  panel too big   : %d\n", panels_that_fit(1.0, &p));
     printf("  zero panels kWp : %.1f\n", array_kwp(0, &p));
     printf("  zero kWp energy : %.1f\n", annual_generation_kwh(&d, 0.0));
+
+    /* edge case: zero irradiance ALL year (night only) -> 0 kWh, no crash */
+    HourRecord dark[] = {
+        {2025, 1, 15, 10, 0.0, 25.0, 1},
+        {2025, 1, 15, 11, 0.0, 25.0, 1},
+        {2025, 2, 15, 10, 0.0, 25.0, 1}
+    };
+    Dataset dd = { dark, 3, 0 };
+    printf("  zero irradiance : %.1f kWh, yield %.1f\n",
+           annual_generation_kwh(&dd, kwp), specific_yield(&dd));
+
+    /* edge case: n = 0 (empty dataset) -> 0 kWh, no crash */
+    Dataset empty = { NULL, 0, 0 };
+    printf("  empty dataset   : %.1f kWh, yield %.1f, bad rows %d\n",
+           annual_generation_kwh(&empty, kwp), specific_yield(&empty),
+           count_invalid_rows(&empty));
+
+    /* summary printer (this is what M5 will call) */
+    print_m2_summary(&d, &p, area);
+    print_m2_summary(&empty, &p, area);
     return 0;
 }

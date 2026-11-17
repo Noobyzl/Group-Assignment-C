@@ -3,7 +3,6 @@
 #define YIELD_H
 
 #include "common.h"
-#include <math.h>
 
 /* ---- agreed prototypes (from the shared contract) ---- */
 double panel_area_m2(const Panel *p);
@@ -16,5 +15,6 @@ double specific_yield(const Dataset *d);                       /* kWh per kWp pe
 double time_step_hours(const Dataset *d);                      /* step between rows, from the timestamps */
 int    count_invalid_rows(const Dataset *d);                   /* how many rows have valid == 0 */
 void   monthly_generation_kwh(const Dataset *d, double kwp, double out[12]); /* out[0]=Jan ... out[11]=Dec */
+void   print_m2_summary(const Dataset *d, const Panel *p, double site_area_m2); /* prints M2 results incl. skipped rows */
 
 #endif
